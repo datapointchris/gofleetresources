@@ -36,6 +36,7 @@ type conditionType struct {
 type reason struct {
 	name        string
 	description string
+	kinds       []string
 }
 
 type identifier struct {
@@ -118,8 +119,9 @@ func readConditionTypes(copies fs.FS, statuses []string) ([]conditionType, error
 				} `json:"type"`
 				Reason struct {
 					OneOf []struct {
-						Const       string `json:"const"`
-						Description string `json:"description"`
+						Const       string   `json:"const"`
+						Description string   `json:"description"`
+						Kinds       []string `json:"x-kinds"`
 					} `json:"oneOf"`
 				} `json:"reason"`
 			} `json:"properties"`
@@ -144,7 +146,16 @@ func readConditionTypes(copies fs.FS, statuses []string) ([]conditionType, error
 		}
 		reasons := make([]reason, 0, len(definition.Properties.Reason.OneOf))
 		for _, r := range definition.Properties.Reason.OneOf {
-			reasons = append(reasons, reason{name: r.Const, description: r.Description})
+			kinds := r.Kinds
+			if len(kinds) == 0 {
+				kinds = definition.Kinds
+			}
+			for _, kind := range kinds {
+				if !slices.Contains(definition.Kinds, kind) {
+					return nil, fmt.Errorf("%s's reason %s of %s names kind %q, which its type's x-kinds lack", conditionTypesFile, r.Const, key, kind)
+				}
+			}
+			reasons = append(reasons, reason{name: r.Const, description: r.Description, kinds: kinds})
 		}
 		types = append(types, conditionType{
 			name:        key,
@@ -227,7 +238,7 @@ func render(out *bytes.Buffer, statuses []string, types []conditionType, identif
 		fmt.Fprintf(out, "{\nType: %s,\nDescription: %s,\nNormal: %s,\nKinds: %s,\nReasons: []ConditionReasonDefinition{\n",
 			typeConstant(t.name), strconv.Quote(t.description), statusConstant(t.normal), stringSlice(t.kinds))
 		for _, r := range t.reasons {
-			fmt.Fprintf(out, "{Reason: %s, Description: %s},\n", reasonConstant(t.name, r.name), strconv.Quote(r.description))
+			fmt.Fprintf(out, "{Reason: %s, Description: %s, Kinds: %s},\n", reasonConstant(t.name, r.name), strconv.Quote(r.description), stringSlice(r.kinds))
 		}
 		fmt.Fprintf(out, "},\n},\n")
 	}

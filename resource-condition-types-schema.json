@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/datapointchris/terminal-library-fleet/resource-condition-types-schema.json",
   "title": "Resource condition types",
-  "description": "Every type of condition a resource carries under `status.conditions`, in the shape resource-shape-schema.json gives a condition. A condition validates here where its type is one listed under `$defs` and its reason is one that type lists. Each type gives its meaning as its description, the status a view treats as unremarkable as `x-normal`, the resource kinds that carry it as `x-kinds`, and its reasons in order. A view colors a condition whose status differs from its type's `x-normal`. A consumer copies this file byte for byte under this `$id`, and the catalog's copied-values fails a copy whose bytes differ.",
+  "description": "Every type of condition a resource carries under `status.conditions`, in the shape resource-shape-schema.json gives a condition. A condition validates here where its type is one listed under `$defs` and its reason is one that type lists. Each type gives its meaning as its description, the status a view treats as unremarkable as `x-normal`, the resource kinds that carry it as `x-kinds`, and its reasons in order. Where only some of those kinds carry a reason, the reason lists them as its own `x-kinds`. A view colors a condition whose status differs from its type's `x-normal`. A consumer copies this file byte for byte under this `$id`, and the catalog's copied-values fails a copy whose bytes differ.",
   "type": "object",
   "additionalProperties": false,
   "required": ["type", "status", "reason"],
@@ -94,9 +94,9 @@
         "type": {"const": "NeedsPerson"},
         "reason": {
           "oneOf": [
-            {"const": "ClaimWaitsOnPerson", "description": "The claim holding the record waits on a person, and the message says on what."},
-            {"const": "SessionWaitsOnPerson", "description": "The run's session waits on a person, and the message says since when."},
-            {"const": "RowWaitsOnPerson", "description": "The inbox row moves only once a person acts, and the message says what it waits on, such as an answer or a review."},
+            {"const": "ClaimWaitsOnPerson", "description": "The claim holding the record waits on a person, and the message says on what.", "x-kinds": ["idea", "initiative", "issue"]},
+            {"const": "SessionWaitsOnPerson", "description": "The run's session waits on a person, and the message says since when.", "x-kinds": ["run"]},
+            {"const": "RowWaitsOnPerson", "description": "The inbox row moves only once a person acts, and the message says what it waits on, such as an answer or a review.", "x-kinds": ["inbox-row"]},
             {"const": "NothingAsked", "description": "Nothing on the resource waits on a person."}
           ]
         }

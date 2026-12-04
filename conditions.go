@@ -41,6 +41,9 @@ type ConditionTypeDefinition struct {
 type ConditionReasonDefinition struct {
 	Reason      ConditionReason
 	Description string
+	// Kinds names the resource kinds that carry the reason: its own x-kinds, or its type's where
+	// it names none.
+	Kinds []string
 }
 
 // ConditionTypeDefinitions returns every condition type that the module's copy of
@@ -50,6 +53,9 @@ func ConditionTypeDefinitions() []ConditionTypeDefinition {
 	for i := range definitions {
 		definitions[i].Kinds = slices.Clone(definitions[i].Kinds)
 		definitions[i].Reasons = slices.Clone(definitions[i].Reasons)
+		for j := range definitions[i].Reasons {
+			definitions[i].Reasons[j].Kinds = slices.Clone(definitions[i].Reasons[j].Kinds)
+		}
 	}
 	return definitions
 }
