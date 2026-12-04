@@ -90,6 +90,9 @@ const (
 	// NeedsPersonReasonRowWaitsOnPerson: The inbox row moves only once a person acts, and the message
 	// says what it waits on, such as an answer or a review.
 	NeedsPersonReasonRowWaitsOnPerson ConditionReason = "RowWaitsOnPerson"
+	// NeedsPersonReasonItemWaitsInReview: The item waits in ingestion's review for a person to place
+	// it, and the message names why, as ingestion's review reasons name it.
+	NeedsPersonReasonItemWaitsInReview ConditionReason = "ItemWaitsInReview"
 	// NeedsPersonReasonNothingAsked: Nothing on the resource waits on a person.
 	NeedsPersonReasonNothingAsked ConditionReason = "NothingAsked"
 )
@@ -168,6 +171,9 @@ const (
 	IdentifierHomelabApplyRun Identifier = "homelab-apply-run"
 	// IdentifierInboxRow: One row of the fleet's inbox.
 	IdentifierInboxRow Identifier = "inbox-row"
+	// IdentifierIngestionItem: One item that ingestion landed, by the key it derives from the item's
+	// artifact, such as reddit/t3_aq7ggd.
+	IdentifierIngestionItem Identifier = "ingestion-item"
 	// IdentifierMachine: One box, by its lowercased short hostname.
 	IdentifierMachine Identifier = "machine"
 	// IdentifierMachineRun: One run of a fleet tool on a machine, as gold.machine_runs names it: its
@@ -241,12 +247,13 @@ var conditionTypeDefinitions = []ConditionTypeDefinition{
 		Type:        ConditionTypeNeedsPerson,
 		Description: "Whether the work on the resource waits on a person.",
 		Normal:      ConditionFalse,
-		Kinds:       []string{"idea", "initiative", "issue", "run", "inbox-row"},
+		Kinds:       []string{"idea", "initiative", "issue", "run", "inbox-row", "item"},
 		Reasons: []ConditionReasonDefinition{
 			{Reason: NeedsPersonReasonClaimWaitsOnPerson, Description: "The claim holding the record waits on a person, and the message says on what.", Kinds: []string{"idea", "initiative", "issue"}},
 			{Reason: NeedsPersonReasonSessionWaitsOnPerson, Description: "The run's session waits on a person, and the message says since when.", Kinds: []string{"run"}},
 			{Reason: NeedsPersonReasonRowWaitsOnPerson, Description: "The inbox row moves only once a person acts, and the message says what it waits on, such as an answer or a review.", Kinds: []string{"inbox-row"}},
-			{Reason: NeedsPersonReasonNothingAsked, Description: "Nothing on the resource waits on a person.", Kinds: []string{"idea", "initiative", "issue", "run", "inbox-row"}},
+			{Reason: NeedsPersonReasonItemWaitsInReview, Description: "The item waits in ingestion's review for a person to place it, and the message names why, as ingestion's review reasons name it.", Kinds: []string{"item"}},
+			{Reason: NeedsPersonReasonNothingAsked, Description: "Nothing on the resource waits on a person.", Kinds: []string{"idea", "initiative", "issue", "run", "inbox-row", "item"}},
 		},
 	},
 	{
@@ -361,6 +368,13 @@ var identifierDefinitions = []IdentifierDefinition{
 		ValueType:       "string",
 		OTelAttribute:   "fleet.inbox.key",
 		WarehouseColumn: "inbox_key",
+	},
+	{
+		Identifier:      IdentifierIngestionItem,
+		Description:     "One item that ingestion landed, by the key it derives from the item's artifact, such as reddit/t3_aq7ggd.",
+		ValueType:       "string",
+		OTelAttribute:   "ingestion.item.key",
+		WarehouseColumn: "item_key",
 	},
 	{
 		Identifier:      IdentifierMachine,
