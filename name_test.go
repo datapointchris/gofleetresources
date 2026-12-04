@@ -76,6 +76,24 @@ func TestParseNameRefusesANameOutsideTheGrammar(t *testing.T) {
 	}
 }
 
+func TestLookupWholeNameReadsEachCollectionWithOneWholeName(t *testing.T) {
+	collections := DeclaredCollections()
+	for raw, key := range map[string]string{
+		"slate/records": "slate-records", "slate/worklogs": "slate-worklogs",
+		"fleet/runs": "fleet-runs", "fleet/inbox-rows": "fleet-inbox-rows",
+	} {
+		collection, ok := collections.LookupWholeName(raw)
+		if !ok || collection.Key != key {
+			t.Errorf("LookupWholeName(%q) = %s, %v; want %s", raw, collection.Key, ok, key)
+		}
+	}
+	for _, raw := range []string{"slate/records/4048", "slate", "github/datapointchris/slate/pulls", "slate/record"} {
+		if collection, ok := collections.LookupWholeName(raw); ok {
+			t.Errorf("LookupWholeName(%q) = %s, want no collection", raw, collection.Key)
+		}
+	}
+}
+
 func TestCollectionNameEncodesEachSegment(t *testing.T) {
 	collections := DeclaredCollections()
 	inboxRows, _ := collections.Lookup("fleet-inbox-rows")

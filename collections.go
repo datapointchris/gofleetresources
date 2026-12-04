@@ -69,6 +69,36 @@ func (c Collections) Lookup(key string) (Collection, bool) {
 	return Collection{}, false
 }
 
+// LookupWholeName returns the collection whose whole name is raw, such as slate/records, and
+// false where no collection's is. A reader that takes a collection or one of its resources, such
+// as a follower of either, tries it before ParseName.
+func (c Collections) LookupWholeName(raw string) (Collection, bool) {
+	for _, collection := range c.list {
+		if whole, ok := collection.WholeName(); ok && whole == raw {
+			return collection.clone(), true
+		}
+	}
+	return Collection{}, false
+}
+
+// WholeName returns the name of the collection as a whole, such as slate/records: its name
+// template less the {id} segment that ends it. It returns false where another variable precedes
+// the id, as in github/{owner}/{repo}/pulls/{id}, because such a collection has a whole name for
+// each value of that variable rather than one.
+func (c Collection) WholeName() (string, bool) {
+	if len(c.template) < 2 || c.template[len(c.template)-1].variable != "id" {
+		return "", false
+	}
+	literals := make([]string, 0, len(c.template)-1)
+	for _, part := range c.template[:len(c.template)-1] {
+		if part.variable != "" {
+			return "", false
+		}
+		literals = append(literals, part.literal)
+	}
+	return strings.Join(literals, "/"), true
+}
+
 // clone returns the collection with its own copy of each slice, so a caller that changes one
 // leaves the collections that DeclaredCollections shares untouched.
 func (c Collection) clone() Collection {
