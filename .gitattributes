@@ -1,0 +1,4 @@
+# Every text file checks out with LF on every platform. A Windows runner otherwise checks out
+# CRLF, so the committed generated file stops matching the generator's output, and the embedded
+# schema copies stop matching the library's bytes.
+* text=auto eol=lf
