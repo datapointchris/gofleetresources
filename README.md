@@ -85,6 +85,10 @@ id, _ := resource.Metadata.Identifiers[gofleetresources.IdentifierSlateRecord].I
 A service validates what it serves against the shape. `SchemaCopies` embeds the copies, and
 `ResourceShapeSchemaFile` names the shape's.
 
+To read a route's answer as a resource, a client names `MediaType` in `Accept`. `MediaType` is
+`application/vnd.fleet.resource+json`. The service then answers with that `Content-Type`. Without
+it, the route answers in its own shape.
+
 ## Each copy changes in the library first, then is copied here again
 
 A copy is never edited here. Each copy stays byte-equal to its library file, under that file's

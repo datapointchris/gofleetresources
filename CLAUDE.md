@@ -11,7 +11,7 @@ released as git tags. The `rg` under § Releasing lists the readers that import 
 | `*-schema.json` | Byte copies of the fleet library's schemas that the module embeds, each under the library's `$id` |
 | `schema_copies.go` | `SchemaCopies`, the embedded copies, their file names, and the `go:generate` line |
 | `schema_constants_generated.go` | Each condition status, condition type, reason and identifier as a constant, and their definitions |
-| `resource.go` | `Resource`, `Metadata`, `Relation` and `Status`. `Status.Extra` keeps a kind's own status keys |
+| `resource.go` | `Resource`, `Metadata`, `Relation`, `Status` and `MediaType`. `Status.Extra` keeps a kind's own status keys |
 | `conditions.go` | `Condition`, its three string types, and the condition type definitions |
 | `identifiers.go` | `Identifier`, `IdentifierValue` as a string or an integer, and the identifier definitions |
 | `collections.go` | `Collection`, `Collections`, `ParseCollections` and `DeclaredCollections` |

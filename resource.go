@@ -9,6 +9,11 @@ import (
 // SchemaVersion is the version of resource-shape-schema.json that a Resource prints in.
 const SchemaVersion = 1
 
+// MediaType is what a client names in Accept to have a service answer with a resource, and the
+// Content-Type of that answer. A request that names another media type gets the route's own
+// shape, so a client that never asks keeps reading what it always read.
+const MediaType = "application/vnd.fleet.resource+json"
+
 // Resource is one object that a fleet service serves, in the shape resource-shape-schema.json
 // holds. Spec holds what the resource's author set, in its kind's own keys, and Status what its
 // service derives or observes.

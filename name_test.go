@@ -30,7 +30,7 @@ func TestParseNameReadsEveryDeclaredName(t *testing.T) {
 		{raw: "fleet/runs/99764", collection: "fleet-runs", service: "fleet", id: "99764", apiPath: "/api/v1/runs/99764/"},
 		{
 			raw: "fleet/inbox-rows/hard-to-read-sentences%2Ffleet-audit", collection: "fleet-inbox-rows", service: "fleet",
-			id: "hard-to-read-sentences/fleet-audit",
+			id: "hard-to-read-sentences/fleet-audit", apiPath: "/api/v1/inbox/rows/hard-to-read-sentences%2Ffleet-audit",
 		},
 		{
 			raw: "github/datapointchris/slate/pulls/412", collection: "github-pulls", service: "github", id: "412",

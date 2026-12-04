@@ -20,8 +20,12 @@ const (
 	// Its reasons are slate's check verdicts, one each, in PascalCase. A record that no check has read
 	// carries no StillHolds condition.
 	ConditionTypeStillHolds ConditionType = "StillHolds"
-	// ConditionTypeNeedsPerson: Whether the work on the record waits on a person.
+	// ConditionTypeNeedsPerson: Whether the work on the resource waits on a person.
 	ConditionTypeNeedsPerson ConditionType = "NeedsPerson"
+	// ConditionTypeAdmitted: Whether admission started the run's newest attempt. Its reasons are an
+	// order, and the first that holds is the condition's reason. A queued run reads False with the gate
+	// that admission last held it at, and the message gives admission's own words for the hold.
+	ConditionTypeAdmitted ConditionType = "Admitted"
 )
 
 // The reasons that the Ready condition type lists, in its order.
@@ -80,8 +84,57 @@ const (
 	// NeedsPersonReasonClaimWaitsOnPerson: The claim holding the record waits on a person, and the
 	// message says on what.
 	NeedsPersonReasonClaimWaitsOnPerson ConditionReason = "ClaimWaitsOnPerson"
-	// NeedsPersonReasonNothingAsked: Nothing on the record waits on a person.
+	// NeedsPersonReasonSessionWaitsOnPerson: The run's session waits on a person, and the message says
+	// since when.
+	NeedsPersonReasonSessionWaitsOnPerson ConditionReason = "SessionWaitsOnPerson"
+	// NeedsPersonReasonRowWaitsOnPerson: The inbox row moves only once a person acts, and the message
+	// says what it waits on, such as an answer or a review.
+	NeedsPersonReasonRowWaitsOnPerson ConditionReason = "RowWaitsOnPerson"
+	// NeedsPersonReasonNothingAsked: Nothing on the resource waits on a person.
 	NeedsPersonReasonNothingAsked ConditionReason = "NothingAsked"
+)
+
+// The reasons that the Admitted condition type lists, in its order.
+const (
+	// AdmittedReasonStarted: Admission started the run's newest attempt, and the message says when.
+	AdmittedReasonStarted ConditionReason = "Started"
+	// AdmittedReasonEndedUnadmitted: The run ended before any admission started it: a person canceled
+	// it, or its dispatch stopped taking work.
+	AdmittedReasonEndedUnadmitted ConditionReason = "EndedUnadmitted"
+	// AdmittedReasonNotBefore: The run waits for the time its schedule booked it at.
+	AdmittedReasonNotBefore ConditionReason = "NotBefore"
+	// AdmittedReasonQuietBackOff: The run waits out its job's back-off after runs that ended quietly.
+	AdmittedReasonQuietBackOff ConditionReason = "QuietBackOff"
+	// AdmittedReasonAfter: The run waits on runs it declared it goes after.
+	AdmittedReasonAfter ConditionReason = "After"
+	// AdmittedReasonPaused: A pause holds runs of its kind.
+	AdmittedReasonPaused ConditionReason = "Paused"
+	// AdmittedReasonTrackedRecord: The tracker does not yet read the record the run is for as ready.
+	AdmittedReasonTrackedRecord ConditionReason = "TrackedRecord"
+	// AdmittedReasonRegistry: The repo registry does not yet hold what the run needs.
+	AdmittedReasonRegistry ConditionReason = "Registry"
+	// AdmittedReasonRepoFindings: Open finding rows on the run's repo hold it.
+	AdmittedReasonRepoFindings ConditionReason = "RepoFindings"
+	// AdmittedReasonRoleAccount: No account its place starts the run under is free.
+	AdmittedReasonRoleAccount ConditionReason = "RoleAccount"
+	// AdmittedReasonClaudeProfile: The Claude Code profile the run pulls is not yet resolved.
+	AdmittedReasonClaudeProfile ConditionReason = "ClaudeProfile"
+	// AdmittedReasonCaptureScreen: The capture screenshot the run reads has not yet reached the
+	// warehouse.
+	AdmittedReasonCaptureScreen ConditionReason = "CaptureScreen"
+	// AdmittedReasonBudget: The model budget leaves no room for the run.
+	AdmittedReasonBudget ConditionReason = "Budget"
+	// AdmittedReasonKind: Its kind already runs as many runs at once as its limit allows.
+	AdmittedReasonKind ConditionReason = "Kind"
+	// AdmittedReasonDispatch: Its dispatch already runs as many runs at once as its limit allows.
+	AdmittedReasonDispatch ConditionReason = "Dispatch"
+	// AdmittedReasonRoom: No place has room for the run.
+	AdmittedReasonRoom ConditionReason = "Room"
+	// AdmittedReasonLease: Another run holds a lease the run needs.
+	AdmittedReasonLease ConditionReason = "Lease"
+	// AdmittedReasonAwaitsNextPass: No gate holds the queued run, so the next admission pass may start
+	// it.
+	AdmittedReasonAwaitsNextPass ConditionReason = "AwaitsNextPass"
 )
 
 // Each identifier that identifiers-shared-across-stores-schema.json declares, sorted by name.
@@ -186,12 +239,40 @@ var conditionTypeDefinitions = []ConditionTypeDefinition{
 	},
 	{
 		Type:        ConditionTypeNeedsPerson,
-		Description: "Whether the work on the record waits on a person.",
+		Description: "Whether the work on the resource waits on a person.",
 		Normal:      ConditionFalse,
-		Kinds:       []string{"idea", "initiative", "issue"},
+		Kinds:       []string{"idea", "initiative", "issue", "run", "inbox-row"},
 		Reasons: []ConditionReasonDefinition{
 			{Reason: NeedsPersonReasonClaimWaitsOnPerson, Description: "The claim holding the record waits on a person, and the message says on what."},
-			{Reason: NeedsPersonReasonNothingAsked, Description: "Nothing on the record waits on a person."},
+			{Reason: NeedsPersonReasonSessionWaitsOnPerson, Description: "The run's session waits on a person, and the message says since when."},
+			{Reason: NeedsPersonReasonRowWaitsOnPerson, Description: "The inbox row moves only once a person acts, and the message says what it waits on, such as an answer or a review."},
+			{Reason: NeedsPersonReasonNothingAsked, Description: "Nothing on the resource waits on a person."},
+		},
+	},
+	{
+		Type:        ConditionTypeAdmitted,
+		Description: "Whether admission started the run's newest attempt. Its reasons are an order, and the first that holds is the condition's reason. A queued run reads False with the gate that admission last held it at, and the message gives admission's own words for the hold.",
+		Normal:      ConditionTrue,
+		Kinds:       []string{"run"},
+		Reasons: []ConditionReasonDefinition{
+			{Reason: AdmittedReasonStarted, Description: "Admission started the run's newest attempt, and the message says when."},
+			{Reason: AdmittedReasonEndedUnadmitted, Description: "The run ended before any admission started it: a person canceled it, or its dispatch stopped taking work."},
+			{Reason: AdmittedReasonNotBefore, Description: "The run waits for the time its schedule booked it at."},
+			{Reason: AdmittedReasonQuietBackOff, Description: "The run waits out its job's back-off after runs that ended quietly."},
+			{Reason: AdmittedReasonAfter, Description: "The run waits on runs it declared it goes after."},
+			{Reason: AdmittedReasonPaused, Description: "A pause holds runs of its kind."},
+			{Reason: AdmittedReasonTrackedRecord, Description: "The tracker does not yet read the record the run is for as ready."},
+			{Reason: AdmittedReasonRegistry, Description: "The repo registry does not yet hold what the run needs."},
+			{Reason: AdmittedReasonRepoFindings, Description: "Open finding rows on the run's repo hold it."},
+			{Reason: AdmittedReasonRoleAccount, Description: "No account its place starts the run under is free."},
+			{Reason: AdmittedReasonClaudeProfile, Description: "The Claude Code profile the run pulls is not yet resolved."},
+			{Reason: AdmittedReasonCaptureScreen, Description: "The capture screenshot the run reads has not yet reached the warehouse."},
+			{Reason: AdmittedReasonBudget, Description: "The model budget leaves no room for the run."},
+			{Reason: AdmittedReasonKind, Description: "Its kind already runs as many runs at once as its limit allows."},
+			{Reason: AdmittedReasonDispatch, Description: "Its dispatch already runs as many runs at once as its limit allows."},
+			{Reason: AdmittedReasonRoom, Description: "No place has room for the run."},
+			{Reason: AdmittedReasonLease, Description: "Another run holds a lease the run needs."},
+			{Reason: AdmittedReasonAwaitsNextPass, Description: "No gate holds the queued run, so the next admission pass may start it."},
 		},
 	},
 }
