@@ -57,6 +57,17 @@ percent-encoded as one path segment. Its collections are slate/records/{id}, suc
 slate/records/4048; slate/worklogs/{id}, such as slate/worklogs/4941.2.
 ```
 
+A collection as a whole is named by its template less the `{id}` that ends it, such as
+`slate/records`. `Collections.LookupWholeName` reads such a name. So a reader that takes a
+collection or one of its resources tries it before `ParseName`. GitHub's pull requests have an
+owner and a repo before the id. `Collection.WholeName` answers false for such a collection.
+
+```go
+records, ok := collections.LookupWholeName("slate/records")
+records.Key             // "slate-records"
+whole, _ := records.WholeName()   // "slate/records"
+```
+
 `Name.APIPath` expands the collection's `x-api-path` with the name's segments, such as
 `/api/v1/runs/99764/` for `fleet/runs/99764`. It returns false for a collection with no route of
 its own. `ParseCollections` reads another copy of the collections schema, such as a test's.
