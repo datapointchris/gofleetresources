@@ -19,21 +19,40 @@ type Resource struct {
 	Name     string   `json:"name"`
 	Metadata Metadata `json:"metadata"`
 	// Spec is the kind's own object, as the service wrote it. A reader decodes it into the kind's
-	// own type with json.Unmarshal.
+	// own type with json.Unmarshal. The shape requires an object, so an empty Spec is written as {}.
 	Spec   json.RawMessage `json:"spec"`
 	Status Status          `json:"status"`
 }
 
+// resourceFields is Resource without its methods, so encoding/json reads its tags.
+type resourceFields Resource
+
+// MarshalJSON writes the resource as the shape requires it: an empty Spec and nil identifiers as
+// {}, and each time in UTC.
+func (r Resource) MarshalJSON() ([]byte, error) {
+	fields := resourceFields(r)
+	if len(fields.Spec) == 0 {
+		fields.Spec = json.RawMessage("{}")
+	}
+	if fields.Metadata.Identifiers == nil {
+		fields.Metadata.Identifiers = map[Identifier]IdentifierValue{}
+	}
+	fields.Metadata.Created = fields.Metadata.Created.UTC()
+	fields.Metadata.Updated = fields.Metadata.Updated.UTC()
+	return json.Marshal(fields)
+}
+
 // Metadata is what every resource carries whatever its kind.
 type Metadata struct {
+	// Created and Updated are written in UTC, whatever their location.
 	Created time.Time `json:"created,omitzero"`
 	Updated time.Time `json:"updated,omitzero"`
 	// Owners names the resources this one belongs to, such as an issue's initiative.
 	Owners    []string   `json:"owners,omitzero"`
 	Relations []Relation `json:"relations,omitzero"`
 	// Identifiers holds every identity that another store joins on, keyed by its name in
-	// identifiers-shared-across-stores-schema.json. The shape requires the key, so a resource
-	// always carries the map, even empty.
+	// identifiers-shared-across-stores-schema.json. The shape requires the key, so Resource writes
+	// a nil map as {}.
 	Identifiers map[Identifier]IdentifierValue `json:"identifiers"`
 }
 

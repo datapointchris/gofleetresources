@@ -52,17 +52,29 @@ type Collections struct {
 
 // All returns every collection, in the order of the schema's oneOf.
 func (c Collections) All() []Collection {
-	return slices.Clone(c.list)
+	all := make([]Collection, 0, len(c.list))
+	for _, collection := range c.list {
+		all = append(all, collection.clone())
+	}
+	return all
 }
 
 // Lookup returns the collection whose $defs key is key, and false where none is.
 func (c Collections) Lookup(key string) (Collection, bool) {
 	for _, collection := range c.list {
 		if collection.Key == key {
-			return collection, true
+			return collection.clone(), true
 		}
 	}
 	return Collection{}, false
+}
+
+// clone returns the collection with its own copy of each slice, so a caller that changes one
+// leaves the collections that DeclaredCollections shares untouched.
+func (c Collection) clone() Collection {
+	c.Kinds = slices.Clone(c.Kinds)
+	c.Examples = slices.Clone(c.Examples)
+	return c
 }
 
 var declaredCollections = sync.OnceValues(func() (Collections, error) {

@@ -78,7 +78,9 @@ func TestAMarshaledResourceValidatesAgainstTheShapeCopy(t *testing.T) {
 			Extra:    map[string]json.RawMessage{"queued_behind": json.RawMessage(`3`)},
 		},
 	}
-	validate(t, compileCopy(t, ResourceShapeSchemaFile), resource)
+	shape := compileCopy(t, ResourceShapeSchemaFile)
+	validate(t, shape, resource)
+	validate(t, shape, Resource{SchemaVersion: SchemaVersion, Kind: "run", Name: "fleet/runs/99764"})
 	conditionTypes := compileCopy(t, ResourceConditionTypesSchemaFile)
 	for _, condition := range resource.Status.Conditions {
 		validate(t, conditionTypes, condition)

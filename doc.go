@@ -2,7 +2,7 @@
 // its conditions, the identifiers that other stores join on, and the parser for a resource's
 // name.
 //
-// The types follow four JSON Schemas that the fleet library, terminal-library-fleet, owns. The
+// The types follow JSON Schemas that the fleet library, terminal-library-fleet, owns. The
 // module embeds a byte copy of each in SchemaCopies. The constants for each condition status,
 // condition type, reason and identifier are generated from those copies.
 //

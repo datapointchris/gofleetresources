@@ -43,8 +43,10 @@ func LookupIdentifier(identifier Identifier) (IdentifierDefinition, bool) {
 	return IdentifierDefinition{}, false
 }
 
-// IdentifierValue is one identifier's value. It is an integer for an identifier that its schema
-// types as one, such as slate-record, and a string otherwise.
+// IdentifierValue is one identifier's value, as the JSON wrote it: an integer for a JSON integer,
+// and a string for a JSON string. It does not check the value against the type that
+// identifiers-shared-across-stores-schema.json gives the identifier. IdentifierDefinition's
+// ValueType holds that type.
 type IdentifierValue struct {
 	text    string
 	number  int64

@@ -16,7 +16,7 @@ type Name struct {
 
 // Collection returns the collection that holds the named resource.
 func (n Name) Collection() Collection {
-	return n.collection
+	return n.collection.clone()
 }
 
 // Service returns the service that serves the named resource, such as slate or github.

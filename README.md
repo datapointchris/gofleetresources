@@ -4,8 +4,8 @@ Every fleet service prints a resource in one shape, whatever its kind: a slate r
 fleet run, an inbox row, a GitHub pull request. This module gives a Go reader that shape as types,
 the constants for each condition and shared identifier, and one parser for a resource's name.
 
-Four JSON Schemas in the fleet library, `terminal-library-fleet`, define all of it. The module holds
-a byte copy of each, and generates its constants from those copies:
+JSON Schemas in the fleet library, `terminal-library-fleet`, define all of it. The module holds a
+byte copy of each one in the table below, and generates its constants from those copies:
 
 | File | Holds |
 | --- | --- |
@@ -82,15 +82,16 @@ id, _ := resource.Metadata.Identifiers[gofleetresources.IdentifierSlateRecord].I
 `Status.Extra` keeps each key that a kind adds to `status` beside `state`, `conditions` and
 `children`, so a reader that writes a resource back loses none of them.
 
-A service validates what it serves against the shape. `SchemaCopies` embeds the four files, and
+A service validates what it serves against the shape. `SchemaCopies` embeds the copies, and
 `ResourceShapeSchemaFile` names the shape's.
 
 ## Each copy changes in the library first, then is copied here again
 
-A copy is never edited here. The fleet data catalog makes a contract from each library file. Its
-`catalog-contracts copied-values` check then fails any copy whose bytes differ from that file. So
-a schema change lands in the library first. Then copy the changed file here byte for byte, and
-generate the constants again:
+A copy is never edited here. Each copy stays byte-equal to its library file, under that file's
+`$id`. Where the fleet data catalog lists this repo as a producer, its
+`catalog-contracts copied-values` check fails a copy whose bytes differ. So a schema change lands
+in the library first. Then copy the changed file here byte for byte, and generate the constants
+again:
 
 ```sh
 cp ~/.local/share/terminal-library-fleet/<file>-schema.json .
@@ -100,5 +101,5 @@ go test ./...       # fails while the generated file and the copies disagree
 
 ## Releases
 
-A push to `main` validates on Linux, macOS and Windows, then tags the next version from the
-conventional-commit types. The module stays on 0.x until its API is settled.
+A push to `main` runs the tests on each operating system in the release workflow's matrix. Then it
+tags the next version from the conventional-commit types. The module stays on 0.x until its API is settled.

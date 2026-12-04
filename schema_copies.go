@@ -13,8 +13,8 @@ const (
 	ServiceResourceCollectionsSchemaFile    = "service-resource-collections-schema.json"
 )
 
-// SchemaCopies holds the module's four schema copies, by the file names above. A service's test
-// validates a resource it serves against the shape copy here, and ParseCollections reads the
+// SchemaCopies holds the module's schema copies, by the file names above. A service's test
+// validates a resource it serves against the shape copy here, and DeclaredCollections reads the
 // collections copy.
 //
 //go:embed resource-shape-schema.json resource-condition-types-schema.json identifiers-shared-across-stores-schema.json service-resource-collections-schema.json

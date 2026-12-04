@@ -2,6 +2,8 @@ package gofleetresources
 
 import (
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -60,11 +62,17 @@ func TestParseNameRefusesANameOutsideTheGrammar(t *testing.T) {
 	if !errors.As(err, &nameError) {
 		t.Fatalf("ParseName(slate/record/4048) = %v, want a *NameError", err)
 	}
-	want := "slate/record/4048 is not a resource name. A name is <service>/<collection>/<id>, with the id " +
-		"percent-encoded as one path segment. Its collections are slate/records/{id}, such as " +
-		"slate/records/4048; slate/worklogs/{id}, such as slate/worklogs/4941.2."
-	if err.Error() != want {
-		t.Errorf("ParseName(slate/record/4048) refused with\n%s\nwant\n%s", err, want)
+	var near []string
+	for _, collection := range nameError.Near {
+		near = append(near, collection.Key)
+	}
+	if nameError.Name != "slate/record/4048" || !slices.Equal(near, []string{"slate-records", "slate-worklogs"}) || len(nameError.Matched) != 0 {
+		t.Errorf("ParseName(slate/record/4048) refused with name %q, near %v, matched %d", nameError.Name, near, len(nameError.Matched))
+	}
+	for _, value := range []string{NameGrammar, "slate/records/4048"} {
+		if !strings.Contains(err.Error(), value) {
+			t.Errorf("the refusal %q does not name %q", err, value)
+		}
 	}
 }
 
