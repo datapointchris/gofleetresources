@@ -147,8 +147,8 @@ const (
 
 // The reasons that the FitsOneSession condition type lists, in its order.
 const (
-	// FitsOneSessionReasonNoEstimate: The issue has no estimate, so nothing measures its size, and the
-	// status is Unknown.
+	// FitsOneSessionReasonNoEstimate: No estimate measures the issue's size. It has none, or its latest
+	// drew on too little history or counts no cache read. The status is Unknown.
 	FitsOneSessionReasonNoEstimate ConditionReason = "NoEstimate"
 	// FitsOneSessionReasonEstimateOverGate: The latest estimate's p50 cache read is over the gate, and
 	// the message gives both.
@@ -306,7 +306,7 @@ var conditionTypeDefinitions = []ConditionTypeDefinition{
 		Normal:      ConditionTrue,
 		Kinds:       []string{"issue"},
 		Reasons: []ConditionReasonDefinition{
-			{Reason: FitsOneSessionReasonNoEstimate, Description: "The issue has no estimate, so nothing measures its size, and the status is Unknown.", Kinds: []string{"issue"}},
+			{Reason: FitsOneSessionReasonNoEstimate, Description: "No estimate measures the issue's size. It has none, or its latest drew on too little history or counts no cache read. The status is Unknown.", Kinds: []string{"issue"}},
 			{Reason: FitsOneSessionReasonEstimateOverGate, Description: "The latest estimate's p50 cache read is over the gate, and the message gives both.", Kinds: []string{"issue"}},
 			{Reason: FitsOneSessionReasonEstimateUnderGate, Description: "The latest estimate's p50 cache read is at or under the gate.", Kinds: []string{"issue"}},
 		},
