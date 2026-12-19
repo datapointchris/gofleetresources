@@ -26,6 +26,11 @@ const (
 	// order, and the first that holds is the condition's reason. A queued run reads False with the gate
 	// that admission last held it at, and the message gives admission's own words for the hold.
 	ConditionTypeAdmitted ConditionType = "Admitted"
+	// ConditionTypeFitsOneSession: Whether the issue's latest estimate fits one worker session, as
+	// slate's size gate on estimated cache read decides. A session's worker re-reads the code at each
+	// compaction, so an issue over the gate splits along parts that land on their own, or says why it
+	// stays whole. The status flags a split and never forces one.
+	ConditionTypeFitsOneSession ConditionType = "FitsOneSession"
 )
 
 // The reasons that the Ready condition type lists, in its order.
@@ -138,6 +143,19 @@ const (
 	// AdmittedReasonAwaitsNextPass: No gate holds the queued run, so the next admission pass may start
 	// it.
 	AdmittedReasonAwaitsNextPass ConditionReason = "AwaitsNextPass"
+)
+
+// The reasons that the FitsOneSession condition type lists, in its order.
+const (
+	// FitsOneSessionReasonNoEstimate: The issue has no estimate, so nothing measures its size, and the
+	// status is Unknown.
+	FitsOneSessionReasonNoEstimate ConditionReason = "NoEstimate"
+	// FitsOneSessionReasonEstimateOverGate: The latest estimate's p50 cache read is over the gate, and
+	// the message gives both.
+	FitsOneSessionReasonEstimateOverGate ConditionReason = "EstimateOverGate"
+	// FitsOneSessionReasonEstimateUnderGate: The latest estimate's p50 cache read is at or under the
+	// gate.
+	FitsOneSessionReasonEstimateUnderGate ConditionReason = "EstimateUnderGate"
 )
 
 // Each identifier that identifiers-shared-across-stores-schema.json declares, sorted by name.
@@ -280,6 +298,17 @@ var conditionTypeDefinitions = []ConditionTypeDefinition{
 			{Reason: AdmittedReasonRoom, Description: "No place has room for the run.", Kinds: []string{"run"}},
 			{Reason: AdmittedReasonLease, Description: "Another run holds a lease the run needs.", Kinds: []string{"run"}},
 			{Reason: AdmittedReasonAwaitsNextPass, Description: "No gate holds the queued run, so the next admission pass may start it.", Kinds: []string{"run"}},
+		},
+	},
+	{
+		Type:        ConditionTypeFitsOneSession,
+		Description: "Whether the issue's latest estimate fits one worker session, as slate's size gate on estimated cache read decides. A session's worker re-reads the code at each compaction, so an issue over the gate splits along parts that land on their own, or says why it stays whole. The status flags a split and never forces one.",
+		Normal:      ConditionTrue,
+		Kinds:       []string{"issue"},
+		Reasons: []ConditionReasonDefinition{
+			{Reason: FitsOneSessionReasonNoEstimate, Description: "The issue has no estimate, so nothing measures its size, and the status is Unknown.", Kinds: []string{"issue"}},
+			{Reason: FitsOneSessionReasonEstimateOverGate, Description: "The latest estimate's p50 cache read is over the gate, and the message gives both.", Kinds: []string{"issue"}},
+			{Reason: FitsOneSessionReasonEstimateUnderGate, Description: "The latest estimate's p50 cache read is at or under the gate.", Kinds: []string{"issue"}},
 		},
 	},
 }
