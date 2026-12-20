@@ -6,9 +6,6 @@ import (
 	"time"
 )
 
-// SchemaVersion is the version of resource-shape-schema.json that a Resource prints in.
-const SchemaVersion = 1
-
 // MediaType is what a client names in Accept to have a service answer with a resource, and the
 // Content-Type of that answer. A request that names another media type gets the route's own
 // shape, so a client that never asks keeps reading what it always read.

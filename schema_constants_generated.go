@@ -2,6 +2,10 @@
 
 package gofleetresources
 
+// SchemaVersion is the version of resource-shape-schema.json that a Resource prints in, as the
+// shape's schema_version const gives it.
+const SchemaVersion = 1
+
 // Each status that a condition takes, as resource-shape-schema.json gives a condition.
 const (
 	ConditionTrue    ConditionStatus = "True"
