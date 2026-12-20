@@ -1,16 +1,20 @@
 package gofleetresources
 
-import "embed"
+import (
+	"embed"
+
+	"github.com/datapointchris/gofleetresources/internal/schemacopynames"
+)
 
 //go:generate go run ./internal/cmd/write-schema-constants
 
 // The file names of the schema copies that SchemaCopies holds. Each is a byte copy of the file of
 // the same name in the fleet library, terminal-library-fleet, and keeps that file's $id.
 const (
-	ResourceShapeSchemaFile                 = "resource-shape-schema.json"
-	ResourceConditionTypesSchemaFile        = "resource-condition-types-schema.json"
-	IdentifiersSharedAcrossStoresSchemaFile = "identifiers-shared-across-stores-schema.json"
-	ServiceResourceCollectionsSchemaFile    = "service-resource-collections-schema.json"
+	ResourceShapeSchemaFile                 = schemacopynames.ResourceShape
+	ResourceConditionTypesSchemaFile        = schemacopynames.ResourceConditionTypes
+	IdentifiersSharedAcrossStoresSchemaFile = schemacopynames.IdentifiersSharedAcrossStores
+	ServiceResourceCollectionsSchemaFile    = schemacopynames.ServiceResourceCollections
 )
 
 // SchemaCopies holds the module's schema copies, by the file names above. A service's test

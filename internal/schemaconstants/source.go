@@ -12,15 +12,17 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/datapointchris/gofleetresources/internal/schemacopynames"
 )
 
 // GeneratedFile is the file that Source's output is written to, at the module's root.
 const GeneratedFile = "schema_constants_generated.go"
 
 const (
-	shapeFile          = "resource-shape-schema.json"
-	conditionTypesFile = "resource-condition-types-schema.json"
-	identifiersFile    = "identifiers-shared-across-stores-schema.json"
+	shapeFile          = schemacopynames.ResourceShape
+	conditionTypesFile = schemacopynames.ResourceConditionTypes
+	identifiersFile    = schemacopynames.IdentifiersSharedAcrossStores
 	defsRefPrefix      = "#/$defs/"
 	commentWidth       = 100
 )

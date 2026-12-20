@@ -16,6 +16,7 @@ released as git tags. The `rg` under § Releasing lists the readers that import 
 | `identifiers.go` | `Identifier`, `IdentifierValue` as a string or an integer, and the identifier definitions |
 | `collections.go` | `Collection`, `Collections`, `ParseCollections` and `DeclaredCollections` |
 | `name.go` | `Name`, `ParseName`, `NameError`, `Collection.Name` and the segment encoding |
+| `internal/schemacopynames/` | Each copy's file name, which the root's exported names and the generator read |
 | `internal/schemaconstants/` | Renders the generated file from the copies |
 | `internal/cmd/write-schema-constants/` | What `go generate ./...` runs to write it |
 
