@@ -53,6 +53,8 @@ const (
 	ReadyReasonChildrenOpen ConditionReason = "ChildrenOpen"
 	// ReadyReasonDeferred: Its deferred-until date is ahead.
 	ReadyReasonDeferred ConditionReason = "Deferred"
+	// ReadyReasonWaitsOnEvent: It waits on an outside event that has not happened.
+	ReadyReasonWaitsOnEvent ConditionReason = "WaitsOnEvent"
 	// ReadyReasonClaimed: A live claim holds it.
 	ReadyReasonClaimed ConditionReason = "Claimed"
 	// ReadyReasonNothingBlocks: None of the reasons above holds, so the issue can start.
@@ -236,6 +238,7 @@ var conditionTypeDefinitions = []ConditionTypeDefinition{
 			{Reason: ReadyReasonInitiativeWaits, Description: "Its initiative waits on an open record.", Kinds: []string{"issue"}},
 			{Reason: ReadyReasonChildrenOpen, Description: "A child issue is open.", Kinds: []string{"issue"}},
 			{Reason: ReadyReasonDeferred, Description: "Its deferred-until date is ahead.", Kinds: []string{"issue"}},
+			{Reason: ReadyReasonWaitsOnEvent, Description: "It waits on an outside event that has not happened.", Kinds: []string{"issue"}},
 			{Reason: ReadyReasonClaimed, Description: "A live claim holds it.", Kinds: []string{"issue"}},
 			{Reason: ReadyReasonNothingBlocks, Description: "None of the reasons above holds, so the issue can start.", Kinds: []string{"issue"}},
 		},
