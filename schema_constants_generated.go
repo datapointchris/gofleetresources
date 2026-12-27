@@ -15,7 +15,7 @@ const (
 
 // Each condition type that resource-condition-types-schema.json declares, in its order.
 const (
-	// ConditionTypeReady: Whether the issue can start now, as slate's readiness decides. Its reasons
+	// ConditionTypeReady: Whether the record can start now, as slate's readiness decides. Its reasons
 	// are an order, and the first that holds is the condition's reason.
 	ConditionTypeReady ConditionType = "Ready"
 	// ConditionTypeHeld: Whether a live claim holds the record, so no other session takes it.
@@ -39,13 +39,16 @@ const (
 
 // The reasons that the Ready condition type lists, in its order.
 const (
-	// ReadyReasonClosed: The issue is completed or canceled.
+	// ReadyReasonClosed: The record is closed: an issue completed or canceled, or an initiative
+	// completed or dropped.
 	ReadyReasonClosed ConditionReason = "Closed"
 	// ReadyReasonIncoming: The issue is still in triage.
 	ReadyReasonIncoming ConditionReason = "Incoming"
-	// ReadyReasonInitiativeShelved: Its initiative is someday.
+	// ReadyReasonInitiativeShelved: An issue's initiative is someday, or an initiative is itself not
+	// active.
 	ReadyReasonInitiativeShelved ConditionReason = "InitiativeShelved"
-	// ReadyReasonDependencyOpen: An issue it depends on is open.
+	// ReadyReasonDependencyOpen: A record it depends on is open: an issue it waits on through a start
+	// edge, or any record an initiative waits on.
 	ReadyReasonDependencyOpen ConditionReason = "DependencyOpen"
 	// ReadyReasonInitiativeWaits: Its initiative waits on an open record.
 	ReadyReasonInitiativeWaits ConditionReason = "InitiativeWaits"
@@ -55,9 +58,9 @@ const (
 	ReadyReasonDeferred ConditionReason = "Deferred"
 	// ReadyReasonWaitsOnEvent: It waits on an outside event that has not happened.
 	ReadyReasonWaitsOnEvent ConditionReason = "WaitsOnEvent"
-	// ReadyReasonClaimed: A live claim holds it.
+	// ReadyReasonClaimed: A live claim holds the record, and none of the reasons above holds.
 	ReadyReasonClaimed ConditionReason = "Claimed"
-	// ReadyReasonNothingBlocks: None of the reasons above holds, so the issue can start.
+	// ReadyReasonNothingBlocks: None of the reasons above holds, so the record can start.
 	ReadyReasonNothingBlocks ConditionReason = "NothingBlocks"
 )
 
@@ -227,20 +230,20 @@ const (
 var conditionTypeDefinitions = []ConditionTypeDefinition{
 	{
 		Type:        ConditionTypeReady,
-		Description: "Whether the issue can start now, as slate's readiness decides. Its reasons are an order, and the first that holds is the condition's reason.",
+		Description: "Whether the record can start now, as slate's readiness decides. Its reasons are an order, and the first that holds is the condition's reason.",
 		Normal:      ConditionTrue,
-		Kinds:       []string{"issue"},
+		Kinds:       []string{"issue", "initiative"},
 		Reasons: []ConditionReasonDefinition{
-			{Reason: ReadyReasonClosed, Description: "The issue is completed or canceled.", Kinds: []string{"issue"}},
+			{Reason: ReadyReasonClosed, Description: "The record is closed: an issue completed or canceled, or an initiative completed or dropped.", Kinds: []string{"issue", "initiative"}},
 			{Reason: ReadyReasonIncoming, Description: "The issue is still in triage.", Kinds: []string{"issue"}},
-			{Reason: ReadyReasonInitiativeShelved, Description: "Its initiative is someday.", Kinds: []string{"issue"}},
-			{Reason: ReadyReasonDependencyOpen, Description: "An issue it depends on is open.", Kinds: []string{"issue"}},
+			{Reason: ReadyReasonInitiativeShelved, Description: "An issue's initiative is someday, or an initiative is itself not active.", Kinds: []string{"issue", "initiative"}},
+			{Reason: ReadyReasonDependencyOpen, Description: "A record it depends on is open: an issue it waits on through a start edge, or any record an initiative waits on.", Kinds: []string{"issue", "initiative"}},
 			{Reason: ReadyReasonInitiativeWaits, Description: "Its initiative waits on an open record.", Kinds: []string{"issue"}},
 			{Reason: ReadyReasonChildrenOpen, Description: "A child issue is open.", Kinds: []string{"issue"}},
 			{Reason: ReadyReasonDeferred, Description: "Its deferred-until date is ahead.", Kinds: []string{"issue"}},
 			{Reason: ReadyReasonWaitsOnEvent, Description: "It waits on an outside event that has not happened.", Kinds: []string{"issue"}},
-			{Reason: ReadyReasonClaimed, Description: "A live claim holds it.", Kinds: []string{"issue"}},
-			{Reason: ReadyReasonNothingBlocks, Description: "None of the reasons above holds, so the issue can start.", Kinds: []string{"issue"}},
+			{Reason: ReadyReasonClaimed, Description: "A live claim holds the record, and none of the reasons above holds.", Kinds: []string{"issue", "initiative"}},
+			{Reason: ReadyReasonNothingBlocks, Description: "None of the reasons above holds, so the record can start.", Kinds: []string{"issue", "initiative"}},
 		},
 	},
 	{
