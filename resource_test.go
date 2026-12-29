@@ -80,7 +80,7 @@ func TestAMarshaledResourceValidatesAgainstTheShapeCopy(t *testing.T) {
 	}
 	shape := compileCopy(t, ResourceShapeSchemaFile)
 	validate(t, shape, resource)
-	validate(t, shape, Resource{SchemaVersion: SchemaVersion, Kind: "run", Name: "fleet/runs/99764"})
+	validate(t, shape, Resource{Kind: "run", Name: "fleet/runs/99764"})
 	conditionTypes := compileCopy(t, ResourceConditionTypesSchemaFile)
 	for _, condition := range resource.Status.Conditions {
 		validate(t, conditionTypes, condition)

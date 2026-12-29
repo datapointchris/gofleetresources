@@ -31,10 +31,13 @@ type Resource struct {
 // resourceFields is Resource without its methods, so encoding/json reads its tags.
 type resourceFields Resource
 
-// MarshalJSON writes the resource as the shape requires it: an empty Spec and nil identifiers as
-// {}, and each time in UTC.
+// MarshalJSON writes the resource as the shape requires it: an unset SchemaVersion as
+// SchemaVersion, an empty Spec and nil identifiers as {}, and each time in UTC.
 func (r Resource) MarshalJSON() ([]byte, error) {
 	fields := resourceFields(r)
+	if fields.SchemaVersion == 0 {
+		fields.SchemaVersion = SchemaVersion
+	}
 	if len(fields.Spec) == 0 {
 		fields.Spec = json.RawMessage("{}")
 	}
