@@ -2,7 +2,9 @@ package gofleetresources
 
 import (
 	"encoding/json"
+	"reflect"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -77,10 +79,25 @@ type Status struct {
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var statusKeys = []string{"state", "conditions", "children"}
-
 // statusFields is Status without its methods, so encoding/json reads its tags.
 type statusFields Status
+
+// statusKeys holds the keys of Status's own fields, read from their json tags, so the struct is
+// their one declaration. Extra's tag is "-", so Extra has none.
+var statusKeys = jsonKeys(reflect.TypeFor[statusFields]())
+
+// jsonKeys returns the key that encoding/json writes for each field of a struct type, in field
+// order. A field tagged "-" or with no tag name is left out.
+func jsonKeys(structType reflect.Type) []string {
+	var keys []string
+	for field := range structType.Fields() {
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		if name != "" && name != "-" {
+			keys = append(keys, name)
+		}
+	}
+	return keys
+}
 
 // MarshalJSON writes the status's three keys and each key of Extra beside them.
 func (s Status) MarshalJSON() ([]byte, error) {
