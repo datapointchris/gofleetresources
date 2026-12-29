@@ -22,13 +22,11 @@ released as git tags. The `rg` under § Releasing lists the readers that import 
 
 ## A copy is never edited here
 
-Each copy stays byte-equal to its library file, under that file's `$id`. Where the fleet data
-catalog lists this repo as a producer, its `catalog-contracts copied-values` check fails a copy
-whose bytes differ. A hand edit here would also leave this module out of step with every other
-reader of the file.
+`README.md` § "Each copy changes in the library first, then is copied here again" holds the
+procedure and the check that enforces it. A hand edit here would also leave this module out of
+step with every other reader of the file.
 
-So a schema change lands in the library first. Then copy the file here with `cp`, run
-`go generate ./...`, and commit the copy and the generated file together.
+Commit the copy and the generated file together.
 `TestGeneratedConstantsMatchTheSchemaCopies` fails while the two disagree, in pre-commit and in CI.
 
 ## The generated names follow one rule each
@@ -51,10 +49,9 @@ It is a test dependency only, and the library imports nothing outside the standa
 
 ## Releasing
 
-A push to `main` validates on each operating system in `release.yml`'s matrix. Then
-go-semantic-release tags, so the
-conventional-commit type picks the version. A tag cannot be retracted once the module proxy caches
-it, only superseded. `allow-initial-development-versions` holds the module on 0.x.
+`README.md` § Releases says what a push to `main` runs. The tagging step in `release.yml` is
+go-semantic-release, and its `allow-initial-development-versions` holds the module on 0.x. A tag
+cannot be retracted once the module proxy caches it, only superseded.
 
 Then bump the consumers. Each `go.mod` that declares the module is one:
 
