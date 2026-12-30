@@ -30,10 +30,12 @@ const (
 	// order, and the first that holds is the condition's reason. A queued run reads False with the gate
 	// that admission last held it at, and the message gives admission's own words for the hold.
 	ConditionTypeAdmitted ConditionType = "Admitted"
-	// ConditionTypeFitsOneSession: Whether the issue's latest estimate fits one worker session, as
-	// slate's size gate on estimated cache read decides. A session's worker re-reads the code at each
-	// compaction, so an issue over the gate splits along parts that land on their own, or says why it
-	// stays whole. The status flags a split and never forces one.
+	// ConditionTypeFitsOneSession: Whether the issue prices below its two halves, as slate's size gate
+	// decides from the cost rates in force. A price adds a session's start, its expected compactions at
+	// the compaction rate, and a review round where the issue lands through one. A session's worker
+	// re-reads the code at each compaction, so an issue whose halves price below it splits along parts
+	// that land on their own, or says why it stays whole. The status flags a split and never forces
+	// one.
 	ConditionTypeFitsOneSession ConditionType = "FitsOneSession"
 )
 
@@ -157,14 +159,17 @@ const (
 // The reasons that the FitsOneSession condition type lists, in its order.
 const (
 	// FitsOneSessionReasonNoEstimate: No estimate measures the issue's size. It has none, or its latest
-	// drew on too little history or counts no cache read. The status is Unknown.
+	// drew on too little history or counts no compactions. The status is Unknown.
 	FitsOneSessionReasonNoEstimate ConditionReason = "NoEstimate"
-	// FitsOneSessionReasonEstimateOverGate: The latest estimate's p50 cache read is over the gate, and
-	// the message gives both.
-	FitsOneSessionReasonEstimateOverGate ConditionReason = "EstimateOverGate"
-	// FitsOneSessionReasonEstimateUnderGate: The latest estimate's p50 cache read is at or under the
-	// gate.
-	FitsOneSessionReasonEstimateUnderGate ConditionReason = "EstimateUnderGate"
+	// FitsOneSessionReasonNoCostRates: No cost rates price a session start, a compaction or the review
+	// round the issue lands through, so no price compares. The status is Unknown.
+	FitsOneSessionReasonNoCostRates ConditionReason = "NoCostRates"
+	// FitsOneSessionReasonSplitPricesBelowWhole: The issue's two halves price below the issue whole,
+	// and the message gives both prices.
+	FitsOneSessionReasonSplitPricesBelowWhole ConditionReason = "SplitPricesBelowWhole"
+	// FitsOneSessionReasonWholePricesBelowSplit: The issue whole prices at or below its two halves, and
+	// the message gives both prices.
+	FitsOneSessionReasonWholePricesBelowSplit ConditionReason = "WholePricesBelowSplit"
 )
 
 // Each identifier that identifiers-shared-across-stores-schema.json declares, sorted by name.
@@ -312,13 +317,14 @@ var conditionTypeDefinitions = []ConditionTypeDefinition{
 	},
 	{
 		Type:        ConditionTypeFitsOneSession,
-		Description: "Whether the issue's latest estimate fits one worker session, as slate's size gate on estimated cache read decides. A session's worker re-reads the code at each compaction, so an issue over the gate splits along parts that land on their own, or says why it stays whole. The status flags a split and never forces one.",
+		Description: "Whether the issue prices below its two halves, as slate's size gate decides from the cost rates in force. A price adds a session's start, its expected compactions at the compaction rate, and a review round where the issue lands through one. A session's worker re-reads the code at each compaction, so an issue whose halves price below it splits along parts that land on their own, or says why it stays whole. The status flags a split and never forces one.",
 		Normal:      ConditionTrue,
 		Kinds:       []string{"issue"},
 		Reasons: []ConditionReasonDefinition{
-			{Reason: FitsOneSessionReasonNoEstimate, Description: "No estimate measures the issue's size. It has none, or its latest drew on too little history or counts no cache read. The status is Unknown.", Kinds: []string{"issue"}},
-			{Reason: FitsOneSessionReasonEstimateOverGate, Description: "The latest estimate's p50 cache read is over the gate, and the message gives both.", Kinds: []string{"issue"}},
-			{Reason: FitsOneSessionReasonEstimateUnderGate, Description: "The latest estimate's p50 cache read is at or under the gate.", Kinds: []string{"issue"}},
+			{Reason: FitsOneSessionReasonNoEstimate, Description: "No estimate measures the issue's size. It has none, or its latest drew on too little history or counts no compactions. The status is Unknown.", Kinds: []string{"issue"}},
+			{Reason: FitsOneSessionReasonNoCostRates, Description: "No cost rates price a session start, a compaction or the review round the issue lands through, so no price compares. The status is Unknown.", Kinds: []string{"issue"}},
+			{Reason: FitsOneSessionReasonSplitPricesBelowWhole, Description: "The issue's two halves price below the issue whole, and the message gives both prices.", Kinds: []string{"issue"}},
+			{Reason: FitsOneSessionReasonWholePricesBelowSplit, Description: "The issue whole prices at or below its two halves, and the message gives both prices.", Kinds: []string{"issue"}},
 		},
 	},
 }
