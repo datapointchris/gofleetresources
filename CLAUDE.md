@@ -1,8 +1,9 @@
 # gofleetresources — Claude Code instructions
 
 A public Go library of the fleet's resource shape, for every Go reader of fleet resources,
-released as git tags. The `rg` under § Releasing lists the readers that import it. Its tier is
-`fleet`, so it names the fleet's services and collections freely. `README.md` is what a consumer reads, and the godoc is the rest of the product.
+released as git tags. The `rg` under § Releasing lists the readers that import it.
+`fleet tools show gofleetresources` prints this library's tier. `README.md` is what a consumer
+reads, and the godoc is the rest of the product.
 
 ## Layout
 
