@@ -59,10 +59,10 @@ Then bump the consumers. Each `go.mod` that declares the module is one:
 rg -l datapointchris/gofleetresources ~/tools/*/go.mod ~/tools/*/*/go.mod
 ```
 
-**Never write the breaking-change trailer in a commit message.** The module path carries no `/vN`
-suffix, so a major would leave `go get …@latest` resolving the old version. The
-`no-major-release-marker` hook refuses a message that holds the marker.
+## Never write the breaking-change trailer in a commit message
 
-Recovery from an accidental major is not a history rewrite. Delete the major's releases and tags,
-remote and local. Then tag a baseline on `main` above the offending commit and push it. Without the
-baseline, the commit stays in the analyzed range, and the next push cuts the major again.
+The module path carries no `/vN` suffix, so a major would leave `go get …@latest` resolving the old
+version. The `no-major-release-marker` hook refuses a message that holds the marker.
+
+`fleet how-to show reset-a-go-repo-that-crossed-a-major` prints the steps that undo an accidental
+major.
